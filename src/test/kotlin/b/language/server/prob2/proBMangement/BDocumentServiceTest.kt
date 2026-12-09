@@ -7,6 +7,7 @@ import b.language.server.communication.CommunicatorInterface
 import b.language.server.dataStorage.Settings
 import b.language.server.proBMangement.ProBInterface
 import b.language.server.proBMangement.prob.ProBKernelManager
+import de.prob.animator.command.CompleteIdentifierCommand
 import org.eclipse.lsp4j.Diagnostic
 import org.junit.jupiter.api.Test
 import java.io.File
@@ -48,6 +49,10 @@ class BDocumentServiceTest {
             }else{
                 listOf()
             }
+        }
+
+        override fun completeIdentifier(prefix: String): List<CompleteIdentifierCommand.Completion> {
+            return listOf()
         }
 
     }

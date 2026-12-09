@@ -7,6 +7,7 @@ import com.google.inject.Inject
 import com.google.inject.Injector
 import de.prob.animator.ReusableAnimator
 import de.prob.animator.command.CheckWellDefinednessCommand
+import de.prob.animator.command.CompleteIdentifierCommand
 import de.prob.animator.domainobjects.ErrorItem
 import de.prob.exception.ProBError
 import de.prob.scripting.FactoryProvider
@@ -109,6 +110,25 @@ class ProBKernel @Inject constructor(private val injector : Injector,
             communicator.sendDebugMessage("doing WD checks", MessageType.Info)
            animator.execute(CheckWellDefinednessCommand())
         }
+    }
+
+    /**
+     * Computes possible completions for the given prefix.
+     * The command is executed directly on the reusable animator: killing a state space does not unload the
+     * machine on the Prolog side, so the identifiers of the most recently checked machine are suggested as well.
+     * @param prefix the identifier prefix to complete
+     * @return the possible completions
+     */
+    fun completeIdentifier(prefix : String) : List<CompleteIdentifierCommand.Completion> {
+        val cmd = CompleteIdentifierCommand(prefix)
+        cmd.isIgnoreCase = true
+        cmd.isLatexToUnicode = true
+        cmd.isAsciiToUnicode = true
+        cmd.addKeywordContext(CompleteIdentifierCommand.KeywordContext.ALL)
+        cmd.addKeywordContext(CompleteIdentifierCommand.KeywordContext.LATEX)
+        cmd.addKeywordContext(CompleteIdentifierCommand.KeywordContext.STRING)
+        animator.execute(cmd)
+        return cmd.completions
     }
 
     /**

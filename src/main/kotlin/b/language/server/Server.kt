@@ -29,7 +29,7 @@ class Server : LanguageServer, ServerInterface {
         res.capabilities.textDocumentSync = Either.forLeft(TextDocumentSyncKind.Full)
         res.capabilities.workspace = WorkspaceServerCapabilities(WorkspaceFoldersOptions())
         res.capabilities.workspace.workspaceFolders.supported = true
-       // res.capabilities.completionProvider = CompletionOptions()
+        res.capabilities.completionProvider = CompletionOptions(false, listOf("\\"))
         res.capabilities.semanticTokensProvider = SemanticTokensWithRegistrationOptions(BSemanticTokens.LEGEND, true)
         return CompletableFuture.supplyAsync { res }
     }

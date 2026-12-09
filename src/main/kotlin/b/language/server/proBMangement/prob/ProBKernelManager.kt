@@ -5,6 +5,7 @@ import b.language.server.dataStorage.ProBSettings
 import b.language.server.dataStorage.Settings
 import b.language.server.proBMangement.ProBInterface
 import com.google.inject.Guice
+import de.prob.animator.command.CompleteIdentifierCommand
 import com.google.inject.Stage
 import org.eclipse.lsp4j.Diagnostic
 import org.eclipse.lsp4j.MessageType
@@ -89,5 +90,9 @@ class ProBKernelManager(private val communicator : CommunicatorInterface) : ProB
         communicator.sendDebugMessage("checking document", MessageType.Info)
         return kernel.check(file, ProBSettings(wdChecks = settings.wdChecks, strictChecks = settings.strictChecks,
                 performanceHints = settings.performanceHints))
+    }
+
+    override fun completeIdentifier(prefix: String): List<CompleteIdentifierCommand.Completion> {
+        return kernel.completeIdentifier(prefix)
     }
 }

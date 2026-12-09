@@ -1,10 +1,12 @@
 package b.language.server
 
 import b.language.server.communication.CommunicatorInterface
+import b.language.server.completion.BCompletion
 import b.language.server.highlighting.BSemanticTokens
 import b.language.server.proBMangement.ProBInterface
 import b.language.server.proBMangement.prob.CouldNotFindProBHomeException
 import org.eclipse.lsp4j.*
+import org.eclipse.lsp4j.jsonrpc.messages.Either
 import org.eclipse.lsp4j.services.TextDocumentService
 import java.io.File
 import java.net.URI
@@ -128,6 +130,28 @@ class BDocumentService(private val server: ServerInterface,
             val uri = params!!.textDocument.uri
             val text = documents[uri].orEmpty()
             SemanticTokens(BSemanticTokens.compute(text, rulesMachine = uri.endsWith(".rmch", ignoreCase = true)))
+        }
+    }
+
+    /**
+     * The completion request is sent from the client to the server to compute completion items at a given
+     * cursor position. The completions are computed by ProB via CompleteIdentifierCommand.
+     */
+    override fun completion(params: CompletionParams?): CompletableFuture<Either<MutableList<CompletionItem>, CompletionList>> {
+        return CompletableFuture.supplyAsync {
+            val text = documents[params!!.textDocument.uri].orEmpty()
+            val position = params.position
+            val line = text.lineSequence().elementAtOrNull(position.line).orEmpty()
+            val prefix = BCompletion.extractPrefix(line.take(position.character))
+
+            val items = try {
+                BCompletion.toCompletionItems(prefix, position, proBInterface.completeIdentifier(prefix))
+            } catch (e: Exception) {
+                communicator.sendDebugMessage("completion failed: ${e.message}", MessageType.Warning)
+                listOf()
+            }
+            // the result depends on the prefix (e.g. LaTeX commands), so the client has to ask again when typing
+            Either.forRight(CompletionList(true, items))
         }
     }
 
