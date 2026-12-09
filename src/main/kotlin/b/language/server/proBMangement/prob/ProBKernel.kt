@@ -47,7 +47,11 @@ class ProBKernel @Inject constructor(private val injector : Injector,
 
         communicator.sendDebugMessage("loading new machine", MessageType.Info)
 
-        val problems = loadMachine(settings, file, factory)
+        val problems = try {
+            loadMachine(settings, file, factory)
+        } finally {
+            animator.removeWarningListener(informationListener)
+        }
 
         communicator.sendDebugMessage("returning from kernel problems are $problems", MessageType.Info)
 
