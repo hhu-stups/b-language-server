@@ -93,9 +93,11 @@ class BDocumentService(private val server: ServerInterface,
                 issueTracker[file.absolutePath] = filesWithProblems.toSet()
 
             }catch (e : CouldNotFindProBHomeException){
-
                 communicator.sendDebugMessage(e.localizedMessage, MessageType.Info)
                 communicator.showMessage(e.localizedMessage, MessageType.Error)
+            }catch (e : Exception){
+                communicator.sendDebugMessage("check of $file failed: ${e.stackTraceToString()}", MessageType.Error)
+                communicator.showMessage("ProB could not check ${file.name}: ${e.message}", MessageType.Error)
             }finally {
                 checkRunning.set(false)
             }
