@@ -4,7 +4,7 @@ import DummyCommunicator
 import b.language.server.BDocumentService
 import b.language.server.prob2.proBMangement.BDocumentServiceTest
 import b.language.server.dataStorage.Settings
-import b.language.server.proBMangement.ProBInterface
+import b.language.server.proBManagement.ProBInterface
 import de.prob.animator.command.CompleteIdentifierCommand
 import org.eclipse.lsp4j.*
 import org.junit.jupiter.api.Test

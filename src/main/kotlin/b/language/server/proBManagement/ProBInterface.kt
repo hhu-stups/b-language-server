@@ -1,4 +1,4 @@
-package b.language.server.proBMangement
+package b.language.server.proBManagement
 
 import b.language.server.dataStorage.Settings
 import de.prob.animator.command.CompleteIdentifierCommand

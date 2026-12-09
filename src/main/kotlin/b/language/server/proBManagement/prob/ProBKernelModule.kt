@@ -1,4 +1,4 @@
-package b.language.server.proBMangement.prob
+package b.language.server.proBManagement.prob
 
 import b.language.server.communication.CommunicatorInterface
 import com.google.inject.AbstractModule

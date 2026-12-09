@@ -1,7 +1,7 @@
 package b.language.server.prob2.proBMangement
 
 import b.language.server.dataStorage.ProBSettings
-import b.language.server.proBMangement.prob.ProBKernel
+import b.language.server.proBManagement.prob.ProBKernel
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 

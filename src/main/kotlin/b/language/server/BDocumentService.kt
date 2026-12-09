@@ -3,9 +3,9 @@ package b.language.server
 import b.language.server.communication.CommunicatorInterface
 import b.language.server.completion.BCompletion
 import b.language.server.highlighting.BSemanticTokens
-import b.language.server.proBMangement.ProBInterface
-import b.language.server.proBMangement.prob.CouldNotFindProBHomeException
-import b.language.server.proBMangement.prob.documentUri
+import b.language.server.proBManagement.ProBInterface
+import b.language.server.proBManagement.prob.CouldNotFindProBHomeException
+import b.language.server.proBManagement.prob.documentUri
 import org.eclipse.lsp4j.*
 import org.eclipse.lsp4j.jsonrpc.messages.Either
 import org.eclipse.lsp4j.services.TextDocumentService

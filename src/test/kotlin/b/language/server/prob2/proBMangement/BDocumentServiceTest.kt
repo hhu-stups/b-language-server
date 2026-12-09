@@ -5,10 +5,10 @@ import b.language.server.BDocumentService
 import b.language.server.ServerInterface
 import b.language.server.communication.CommunicatorInterface
 import b.language.server.dataStorage.Settings
-import b.language.server.proBMangement.ProBInterface
-import b.language.server.proBMangement.prob.DIAGNOSTIC_SOURCE
-import b.language.server.proBMangement.prob.ProBKernelManager
-import b.language.server.proBMangement.prob.documentUri
+import b.language.server.proBManagement.ProBInterface
+import b.language.server.proBManagement.prob.DIAGNOSTIC_SOURCE
+import b.language.server.proBManagement.prob.ProBKernelManager
+import b.language.server.proBManagement.prob.documentUri
 import de.prob.animator.command.CompleteIdentifierCommand
 import org.eclipse.lsp4j.Diagnostic
 import org.junit.jupiter.api.Test

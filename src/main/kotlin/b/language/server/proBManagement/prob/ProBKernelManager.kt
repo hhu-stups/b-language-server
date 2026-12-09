@@ -1,9 +1,9 @@
-package b.language.server.proBMangement.prob
+package b.language.server.proBManagement.prob
 
 import b.language.server.communication.CommunicatorInterface
 import b.language.server.dataStorage.ProBSettings
 import b.language.server.dataStorage.Settings
-import b.language.server.proBMangement.ProBInterface
+import b.language.server.proBManagement.ProBInterface
 import com.google.inject.Guice
 import de.prob.animator.command.CompleteIdentifierCommand
 import com.google.inject.Stage

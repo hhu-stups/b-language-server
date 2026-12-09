@@ -1,4 +1,4 @@
-package b.language.server.proBMangement.prob
+package b.language.server.proBManagement.prob
 
 
 import b.language.server.communication.CommunicatorInterface
@@ -17,7 +17,6 @@ import org.eclipse.lsp4j.Diagnostic
 import org.eclipse.lsp4j.MessageType
 import java.io.File
 import java.io.IOException
-import java.lang.Exception
 
 /**
  * Represents the interface to communicate with prob kernel

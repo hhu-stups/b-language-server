@@ -3,7 +3,7 @@ package b.language.server
 import b.language.server.communication.Communicator
 import b.language.server.dataStorage.Settings
 import b.language.server.highlighting.BSemanticTokens
-import b.language.server.proBMangement.prob.ProBKernelManager
+import b.language.server.proBManagement.prob.ProBKernelManager
 import com.google.gson.JsonObject
 import org.eclipse.lsp4j.*
 import org.eclipse.lsp4j.jsonrpc.messages.Either

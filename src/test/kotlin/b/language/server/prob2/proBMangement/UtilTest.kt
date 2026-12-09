@@ -1,10 +1,10 @@
 package b.language.server.prob2.proBMangement
 
 import DummyCommunicator
-import b.language.server.proBMangement.prob.DIAGNOSTIC_SOURCE
-import b.language.server.proBMangement.prob.convertErrorItems
-import b.language.server.proBMangement.prob.documentUri
-import b.language.server.proBMangement.prob.getErrorItemType
+import b.language.server.proBManagement.prob.DIAGNOSTIC_SOURCE
+import b.language.server.proBManagement.prob.convertErrorItems
+import b.language.server.proBManagement.prob.documentUri
+import b.language.server.proBManagement.prob.getErrorItemType
 import de.prob.animator.domainobjects.ErrorItem
 import org.eclipse.lsp4j.Diagnostic
 import org.eclipse.lsp4j.DiagnosticSeverity
