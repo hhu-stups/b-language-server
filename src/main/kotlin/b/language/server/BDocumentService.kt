@@ -5,6 +5,7 @@ import b.language.server.completion.BCompletion
 import b.language.server.highlighting.BSemanticTokens
 import b.language.server.proBMangement.ProBInterface
 import b.language.server.proBMangement.prob.CouldNotFindProBHomeException
+import b.language.server.proBMangement.prob.documentUri
 import org.eclipse.lsp4j.*
 import org.eclipse.lsp4j.jsonrpc.messages.Either
 import org.eclipse.lsp4j.services.TextDocumentService
@@ -37,8 +38,8 @@ class BDocumentService(private val server: ServerInterface,
      */
     override fun didOpen(params: DidOpenTextDocumentParams?) {
         documents[params?.textDocument!!.uri] = params.textDocument!!.text
-        communicator.sendDebugMessage("document ${URI(params.textDocument.uri).path} was opened", MessageType.Info)
-        checkDocument(File(URI(params.textDocument.uri).path))
+        communicator.sendDebugMessage("document ${params.textDocument.uri} was opened", MessageType.Info)
+        checkDocument(toFile(params.textDocument.uri))
     }
 
     /**
@@ -49,10 +50,16 @@ class BDocumentService(private val server: ServerInterface,
      */
     override fun didSave(params: DidSaveTextDocumentParams?) {
 
-        communicator.sendDebugMessage("document ${File(URI(params!!.textDocument.uri).path)} was saved", MessageType.Info)
-        checkDocument(File(URI(params.textDocument.uri).path))
+        communicator.sendDebugMessage("document ${params!!.textDocument.uri} was saved", MessageType.Info)
+        checkDocument(toFile(params.textDocument.uri))
 
     }
+
+    /**
+     * Converts a document URI to a file. URI.path must not be used for this, as it keeps the leading slash
+     * of Windows paths (file:///c%3A/M.mch has the path /c:/M.mch).
+     */
+    private fun toFile(uri: String): File = File(URI(uri))
 
     /**
      * checks a document via prob and the set options
@@ -66,7 +73,7 @@ class BDocumentService(private val server: ServerInterface,
 
 
 
-        val clientSettings = server.getDocumentSettings(file.absolutePath)
+        val clientSettings = server.getDocumentSettings(documentUri(file))
         communicator.sendDebugMessage("waiting for document settings", MessageType.Info)
 
         return clientSettings.thenAcceptAsync({ settings ->
@@ -116,9 +123,9 @@ class BDocumentService(private val server: ServerInterface,
      * Registration Options: TextDocumentRegistrationOptions
      */
     override fun didClose(params: DidCloseTextDocumentParams?) {
-        communicator.sendDebugMessage("document ${URI(params!!.textDocument.uri).path} was closed - removing meta data", MessageType.Info)
+        communicator.sendDebugMessage("document ${params!!.textDocument.uri} was closed - removing meta data", MessageType.Info)
         documents.remove(params.textDocument.uri)
-        server.removeDocumentSettings((URI(params.textDocument.uri).path))
+        server.removeDocumentSettings(documentUri(toFile(params.textDocument.uri)))
     }
 
     /**
@@ -133,7 +140,7 @@ class BDocumentService(private val server: ServerInterface,
      */
     override fun didChange(params: DidChangeTextDocumentParams?) {
 
-        communicator.sendDebugMessage("document ${URI(params!!.textDocument.uri).path} was changed", MessageType.Info)
+        communicator.sendDebugMessage("document ${params!!.textDocument.uri} was changed", MessageType.Info)
         // the server uses full document sync, so the last change contains the whole text
         params.contentChanges.lastOrNull()?.let { change -> documents[params.textDocument.uri] = change.text }
     }
