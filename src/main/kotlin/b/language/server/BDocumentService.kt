@@ -1,12 +1,14 @@
 package b.language.server
 
 import b.language.server.communication.CommunicatorInterface
+import b.language.server.highlighting.BSemanticTokens
 import b.language.server.proBMangement.ProBInterface
 import b.language.server.proBMangement.prob.CouldNotFindProBHomeException
 import org.eclipse.lsp4j.*
 import org.eclipse.lsp4j.services.TextDocumentService
 import java.io.File
 import java.net.URI
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 
 class BDocumentService(private val server: ServerInterface,
@@ -99,6 +101,7 @@ class BDocumentService(private val server: ServerInterface,
      */
     override fun didClose(params: DidCloseTextDocumentParams?) {
         communicator.sendDebugMessage("document ${URI(params!!.textDocument.uri).path} was closed - removing meta data", MessageType.Info)
+        documents.remove(params.textDocument.uri)
         server.removeDocumentSettings((URI(params.textDocument.uri).path))
     }
 
@@ -111,7 +114,21 @@ class BDocumentService(private val server: ServerInterface,
     override fun didChange(params: DidChangeTextDocumentParams?) {
 
         communicator.sendDebugMessage("document ${URI(params!!.textDocument.uri).path} was changed", MessageType.Info)
+        // the server uses full document sync, so the last change contains the whole text
+        params.contentChanges.lastOrNull()?.let { change -> documents[params.textDocument.uri] = change.text }
         checkDocument(File(URI(params.textDocument.uri).path))
+    }
+
+    /**
+     * The document semantic tokens request is sent from the client to the server to compute the
+     * syntax highlighting of the whole document. The highlighting is computed with the BLexer.
+     */
+    override fun semanticTokensFull(params: SemanticTokensParams?): CompletableFuture<SemanticTokens> {
+        return CompletableFuture.supplyAsync {
+            val uri = params!!.textDocument.uri
+            val text = documents[uri].orEmpty()
+            SemanticTokens(BSemanticTokens.compute(text, rulesMachine = uri.endsWith(".rmch", ignoreCase = true)))
+        }
     }
 
 }

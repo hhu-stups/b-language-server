@@ -2,6 +2,7 @@ package b.language.server
 
 import b.language.server.communication.Communicator
 import b.language.server.dataStorage.Settings
+import b.language.server.highlighting.BSemanticTokens
 import b.language.server.proBMangement.prob.ProBKernelManager
 import com.google.gson.JsonObject
 import org.eclipse.lsp4j.*
@@ -29,6 +30,7 @@ class Server : LanguageServer, ServerInterface {
         res.capabilities.workspace = WorkspaceServerCapabilities(WorkspaceFoldersOptions())
         res.capabilities.workspace.workspaceFolders.supported = true
        // res.capabilities.completionProvider = CompletionOptions()
+        res.capabilities.semanticTokensProvider = SemanticTokensWithRegistrationOptions(BSemanticTokens.LEGEND, true)
         return CompletableFuture.supplyAsync { res }
     }
 
