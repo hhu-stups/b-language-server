@@ -135,6 +135,10 @@ class ProBKernel @Inject constructor(private val injector : Injector,
         return cmd.completions
     }
 
+    fun kill() {
+        animator.kill()
+    }
+
     /**
      * to clean up a machine
      */

@@ -12,11 +12,11 @@ import org.eclipse.lsp4j.MessageType
 import java.io.File
 
 /**
- * Creates the prob kernel access and maintenance
+ * Creates the ProB kernel access and maintenance
  */
 class ProBKernelManager(private val communicator : CommunicatorInterface) : ProBInterface {
 
-    private var kernel : ProBKernel
+    @Volatile private var kernel : ProBKernel
     private var probHome = "DEFAULT"
 
     init{
@@ -25,7 +25,7 @@ class ProBKernelManager(private val communicator : CommunicatorInterface) : ProB
 
 
     /**
-     * @return an instance of prob kernel
+     * @return an instance of ProB kernel
      */
     private fun setup() : ProBKernel {
         val injector = Guice.createInjector(Stage.PRODUCTION, ProBKernelModule(communicator))
@@ -38,26 +38,32 @@ class ProBKernelManager(private val communicator : CommunicatorInterface) : ProB
         return kernel
     }
 
+    private fun replaceKernel() {
+        val oldKernel = kernel
+        kernel = setup()
+        oldKernel.kill()
+    }
+
     /**
-     * Checks if the given prob home matches - if not a knew prob kernel will be initialized
+     * Checks if the given ProB home matches - if not a knew prob kernel will be initialized
      * @param probNewHome the potential new ProB home
      * @return changes was successful/no change at all
      */
     private fun checkProBVersionSetting(probNewHome : String) : Boolean{
         return if(probNewHome != probHome)
         {
-            if(probNewHome == "DEFAULT"){ //Use default prob
+            if(probNewHome == "DEFAULT"){ //Use default ProB
                 System.clearProperty("prob.home")
-                kernel = setup()
+                replaceKernel()
                 probHome = probNewHome
                 true
             }
             else {
 
                 val dict = File(probNewHome)
-                if (dict.exists() && dict.isDirectory) { // Use custom prob
+                if (dict.exists() && dict.isDirectory) { // Use custom ProB
                     System.setProperty("prob.home", probNewHome)
-                    kernel = setup()
+                    replaceKernel()
                     probHome = probNewHome
                     true
                 } else {
