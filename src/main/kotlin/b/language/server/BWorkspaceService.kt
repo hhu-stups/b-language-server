@@ -29,7 +29,9 @@ class BWorkspaceService(private val server: Server, private val communicator: Co
             server.documentSettings.clear()
         }else{
             if (params!!.settings is JsonObject) {
-                val settings: JsonObject = params.settings as JsonObject
+                // clients usually send all settings, the ones of this server are in the section "prob"
+                val allSettings = params.settings as JsonObject
+                val settings: JsonObject = allSettings.getAsJsonObject("prob") ?: allSettings
                 val documentSetting = castJsonToSetting(settings)
                 server.globalSettings = documentSetting
             }

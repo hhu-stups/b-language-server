@@ -25,6 +25,8 @@ class Server : LanguageServer, ServerInterface {
 
 
     override fun initialize(params: InitializeParams?): CompletableFuture<InitializeResult> {
+        // workspace/configuration must only be requested if the client supports it
+        configurationAbility = params?.capabilities?.workspace?.configuration == true
         val res = InitializeResult(ServerCapabilities())
         val textDocumentSync = TextDocumentSyncOptions()
         textDocumentSync.openClose = true
