@@ -12,11 +12,11 @@ import com.google.gson.JsonObject
  */
 fun castJsonToSetting(json : JsonObject) : Settings {
     return Settings(
-            Gson().fromJson(json.get("wdChecks"), Boolean::class.java),
-            Gson().fromJson(json.get("strictChecks"), Boolean::class.java),
-            Gson().fromJson(json.get("performanceHints"), Boolean::class.java),
-            Gson().fromJson(json.get("proBHome"), String::class.java),
-            Gson().fromJson(json.get("debugMode"), Boolean::class.java))
+            wdChecks = Gson().fromJson(json.get("wdChecks"), Boolean::class.java),
+            strictChecks = Gson().fromJson(json.get("strictChecks"), Boolean::class.java),
+            performanceHints = Gson().fromJson(json.get("performanceHints"), Boolean::class.java),
+            probHome = Gson().fromJson(json.get("proBHome"), String::class.java),
+            debugMode = Gson().fromJson(json.get("debugMode"), Boolean::class.java))
 }
 
 
