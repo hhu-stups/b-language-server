@@ -40,15 +40,16 @@ class ProBKernelManager(private val communicator : CommunicatorInterface) : ProB
 
     /**
      * Checks if the given prob home matches - if not a knew prob kernel will be initialized
-     * @param probNewHome the potential new proB home
+     * @param probNewHome the potential new ProB home
      * @return changes was successful/no change at all
      */
     private fun checkProBVersionSetting(probNewHome : String) : Boolean{
         return if(probNewHome != probHome)
         {
             if(probNewHome == "DEFAULT"){ //Use default prob
-                System.setProperty("prob.home", "null")
+                System.clearProperty("prob.home")
                 kernel = setup()
+                probHome = probNewHome
                 true
             }
             else {
