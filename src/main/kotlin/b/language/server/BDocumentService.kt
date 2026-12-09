@@ -9,6 +9,7 @@ import b.language.server.proBMangement.prob.documentUri
 import org.eclipse.lsp4j.*
 import org.eclipse.lsp4j.jsonrpc.messages.Either
 import org.eclipse.lsp4j.services.TextDocumentService
+import org.slf4j.LoggerFactory
 import java.io.File
 import java.net.URI
 import java.util.concurrent.CompletableFuture
@@ -24,6 +25,7 @@ class BDocumentService(private val server: ServerInterface,
                            Thread(runnable, "ProB document checks").apply { isDaemon = true }
                        }) : TextDocumentService {
 
+    private val logger = LoggerFactory.getLogger(BDocumentService::class.java)
     private val documents = ConcurrentHashMap<String, String>()
     private val issueTracker : ConcurrentHashMap<String, Set<String>> = ConcurrentHashMap()
     private val checkRunning = AtomicBoolean(false)
@@ -96,7 +98,7 @@ class BDocumentService(private val server: ServerInterface,
                 communicator.sendDebugMessage(e.localizedMessage, MessageType.Info)
                 communicator.showMessage(e.localizedMessage, MessageType.Error)
             }catch (e : Exception){
-                communicator.sendDebugMessage("check of $file failed: ${e.stackTraceToString()}", MessageType.Error)
+                logger.error("check of {} failed", file, e)
                 communicator.showMessage("ProB could not check ${file.name}: ${e.message}", MessageType.Error)
             }finally {
                 checkRunning.set(false)
@@ -173,7 +175,7 @@ class BDocumentService(private val server: ServerInterface,
             val items = try {
                 BCompletion.toCompletionItems(prefix, position, proBInterface.completeIdentifier(prefix))
             } catch (e: Exception) {
-                communicator.sendDebugMessage("completion failed: ${e.message}", MessageType.Warning)
+                logger.warn("completion of '{}' failed", prefix, e)
                 listOf()
             }
             // the result depends on the prefix (e.g. LaTeX commands), so the client has to ask again when typing

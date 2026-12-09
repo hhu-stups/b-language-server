@@ -30,6 +30,8 @@ dependencies {
 
     implementation(platform("de.hhu.stups:prob-java-bom:4.16.1"))
     implementation("de.hhu.stups:prob-java")
+
+    runtimeOnly("org.slf4j:slf4j-simple:2.0.20")
 }
 
 java {

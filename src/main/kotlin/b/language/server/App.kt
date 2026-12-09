@@ -16,8 +16,9 @@ import java.util.concurrent.Future
  */
 fun main(args: Array<String>) {
     if ("--stdio" in args) {
-        // stdout is reserved for the JSON-RPC messages: anything else written to it (e.g. log output of ProB and
-        // its dependencies) would corrupt the stream, so it is redirected to stderr
+        // stdout is reserved for the JSON-RPC messages. Log output goes to stderr anyway (see
+        // simplelogger.properties), but some dependencies print to System.out directly (e.g. the BParser in
+        // verbose mode), which would corrupt the stream, so System.out is redirected to stderr as well.
         val out = System.out
         System.setOut(System.err)
         startServer(System.`in`, out)
