@@ -20,6 +20,7 @@ class Server : LanguageServer, ServerInterface {
     var globalSettings : Settings = Settings()
     val documentSettings : HashMap<String, CompletableFuture<Settings>> = HashMap()
     var configurationAbility : Boolean = true
+    @Volatile private var shutdownRequested = false
 
 
 
@@ -47,7 +48,8 @@ class Server : LanguageServer, ServerInterface {
      * that asks the server to exit.
      */
     override fun shutdown(): CompletableFuture<Any> {
-        return CompletableFuture.supplyAsync{true}
+        shutdownRequested = true
+        return CompletableFuture.completedFuture(null)
     }
 
     /**
@@ -61,7 +63,7 @@ class Server : LanguageServer, ServerInterface {
      * A notification to ask the server to exit its process.
      */
     override fun exit() {
-        exitProcess(0)
+        exitProcess(if (shutdownRequested) 0 else 1)
     }
 
 
