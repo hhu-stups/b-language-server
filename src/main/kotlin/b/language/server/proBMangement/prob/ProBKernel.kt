@@ -146,27 +146,21 @@ class ProBKernel @Inject constructor(private val injector : Injector,
     }
 
 
-    /**
-     * prepares a map with additional settings
-     * note that the -lint option is an extra call to the state space and must be performed elsewhere
-     * @param proBSettings the settings to put in the map
-     * @return the settings map
-     */
-    private fun prepareAdditionalSettings(proBSettings: ProBSettings): MutableMap<String, String> {
-        val settings = mutableMapOf<String, String>()
-        if(proBSettings.performanceHints) {
-            settings["STRICT_CLASH_CHECKING"] = "TRUE"
-            settings["TYPE_CHECK_DEFINITIONS"] = "TRUE"
-        }else{
-            settings["STRICT_CLASH_CHECKING"] = "TRUE"
-            settings["TYPE_CHECK_DEFINITIONS"] = "TRUE"
+    companion object {
+        /**
+         * prepares a map with additional settings
+         * note that the -lint option is an extra call to the state space and must be performed elsewhere
+         * @param proBSettings the settings to put in the map
+         * @return the settings map
+         */
+        internal fun prepareAdditionalSettings(proBSettings: ProBSettings): MutableMap<String, String> {
+            val settings = mutableMapOf<String, String>()
+            val strict = proBSettings.strictChecks.toString().uppercase()
+            settings["STRICT_CLASH_CHECKING"] = strict
+            settings["TYPE_CHECK_DEFINITIONS"] = strict
+            settings["PERFORMANCE_INFO"] = proBSettings.performanceHints.toString().uppercase()
+            return settings
         }
-        if (proBSettings.strictChecks) {
-            settings["PERFORMANCE_INFO"] = "TRUE"
-        }else{
-            settings["PERFORMANCE_INFO"] = "TRUE"
-        }
-        return settings
     }
 
 
