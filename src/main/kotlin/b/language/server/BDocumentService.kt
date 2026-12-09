@@ -12,13 +12,20 @@ import java.io.File
 import java.net.URI
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 class BDocumentService(private val server: ServerInterface,
                        private val communicator: CommunicatorInterface,
-                       private val proBInterface: ProBInterface) : TextDocumentService {
+                       private val proBInterface: ProBInterface,
+                       private val checkExecutor: Executor = Executors.newSingleThreadExecutor { runnable ->
+                           Thread(runnable, "ProB document checks").apply { isDaemon = true }
+                       }) : TextDocumentService {
 
     private val documents = ConcurrentHashMap<String, String>()
     private val issueTracker : ConcurrentHashMap<String, Set<String>> = ConcurrentHashMap()
+    private val checkRunning = AtomicBoolean(false)
 
     /**
      * The document open notification is sent from the client to the server to
@@ -49,16 +56,21 @@ class BDocumentService(private val server: ServerInterface,
 
     /**
      * checks a document via prob and the set options
+     *
+     * The check is executed on a separate thread: the settings future is completed by the thread reading
+     * the messages from the client, so checking synchronously would block all other requests during the check.
      * @param file the uri to perform actions on
+     * @return a future which completes when the check is done
      */
-    fun checkDocument(file : File){
+    fun checkDocument(file : File) : CompletableFuture<Void> {
 
 
 
         val clientSettings = server.getDocumentSettings(file.absolutePath)
         communicator.sendDebugMessage("waiting for document settings", MessageType.Info)
 
-        clientSettings.thenAccept{ settings ->
+        return clientSettings.thenAcceptAsync({ settings ->
+            checkRunning.set(true)
             communicator.setDebugMode(settings.debugMode)
             communicator.sendDebugMessage("settings are $settings", MessageType.Info)
 
@@ -79,8 +91,10 @@ class BDocumentService(private val server: ServerInterface,
 
                 communicator.sendDebugMessage(e.localizedMessage, MessageType.Info)
                 communicator.showMessage(e.localizedMessage, MessageType.Error)
+            }finally {
+                checkRunning.set(false)
             }
-        }
+        }, checkExecutor)
 
     }
 

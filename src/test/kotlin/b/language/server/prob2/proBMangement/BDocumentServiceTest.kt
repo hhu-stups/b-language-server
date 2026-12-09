@@ -70,7 +70,7 @@ class BDocumentServiceTest {
 
         val expectedDocument = File("src/test/resources/WD_M1.mch").absolutePath
 
-        documentService.checkDocument(File(documentToCheck))
+        documentService.checkDocument(File(documentToCheck)).get()
 
         val targetSet =  communicator.pushedDiagnostics.entries.first().value.map { value -> value.source }.toSet()
 
@@ -94,11 +94,11 @@ class BDocumentServiceTest {
         val expectedDocument = File("src/test/resources/WD_M1.mch").absolutePath
 
 
-        documentService.checkDocument(File(documentToCheck))
+        documentService.checkDocument(File(documentToCheck)).get()
 
         communicator.pushedDiagnostics.clear()
 
-        documentService.checkDocument(File(documentToCheck))
+        documentService.checkDocument(File(documentToCheck)).get()
 
         val targetSet =  communicator.pushedDiagnostics.entries.first().value.map { value -> value.source }.toSet()
 
@@ -117,9 +117,9 @@ class BDocumentServiceTest {
 
         val documentService = BDocumentService(DummyServer(), communicator, DummyProBKernelManager(communicator))
 
-        documentService.checkDocument(File(File("src/test/resources/WD_M2.mch").absolutePath))
+        documentService.checkDocument(File(File("src/test/resources/WD_M2.mch").absolutePath)).get()
 
-        documentService.checkDocument(File(File("src/test/resources/WD_M2.mch").absolutePath))
+        documentService.checkDocument(File(File("src/test/resources/WD_M2.mch").absolutePath)).get()
 
         assertEquals(emptyList(), communicator.pushedDiagnostics.entries.first().value)
     }
