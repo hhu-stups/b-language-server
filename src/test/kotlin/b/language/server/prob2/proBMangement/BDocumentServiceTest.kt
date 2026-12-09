@@ -6,7 +6,9 @@ import b.language.server.ServerInterface
 import b.language.server.communication.CommunicatorInterface
 import b.language.server.dataStorage.Settings
 import b.language.server.proBMangement.ProBInterface
+import b.language.server.proBMangement.prob.DIAGNOSTIC_SOURCE
 import b.language.server.proBMangement.prob.ProBKernelManager
+import b.language.server.proBMangement.prob.documentUri
 import de.prob.animator.command.CompleteIdentifierCommand
 import org.eclipse.lsp4j.Diagnostic
 import org.junit.jupiter.api.Test
@@ -40,14 +42,14 @@ class BDocumentServiceTest {
 
         private var counter = 0
 
-        override fun checkDocument(file: File, settings: Settings): List<Diagnostic> {
+        override fun checkDocument(file: File, settings: Settings): Map<String, List<Diagnostic>> {
             return if(counter == 0){
                 counter++
                 val realKernel = ProBKernelManager(communicator)
                 realKernel.checkDocument(file, settings)
 
             }else{
-                listOf()
+                mapOf()
             }
         }
 
@@ -68,7 +70,7 @@ class BDocumentServiceTest {
 
         val documentToCheck = File("src/test/resources/WD_M1.mch").absolutePath
 
-        val expectedDocument = File("src/test/resources/WD_M1.mch").absolutePath
+        val expectedDocument = documentUri(File("src/test/resources/WD_M1.mch"))
 
         documentService.checkDocument(File(documentToCheck)).get()
 
@@ -77,7 +79,8 @@ class BDocumentServiceTest {
 
         assertEquals(1, communicator.pushedDiagnostics.entries.size)
         assertEquals(3, communicator.pushedDiagnostics.entries.first().value.size)
-        assertEquals(expectedDocument, targetSet.first())
+        assertEquals(expectedDocument, communicator.pushedDiagnostics.keys.first())
+        assertEquals(setOf(DIAGNOSTIC_SOURCE), targetSet)
 
     }
 
@@ -91,7 +94,7 @@ class BDocumentServiceTest {
 
         val documentToCheck = File("src/test/resources/WD_M2.mch").absolutePath
 
-        val expectedDocument = File("src/test/resources/WD_M1.mch").absolutePath
+        val expectedDocument = documentUri(File("src/test/resources/WD_M1.mch"))
 
 
         documentService.checkDocument(File(documentToCheck)).get()
@@ -100,11 +103,9 @@ class BDocumentServiceTest {
 
         documentService.checkDocument(File(documentToCheck)).get()
 
-        val targetSet =  communicator.pushedDiagnostics.entries.first().value.map { value -> value.source }.toSet()
-
         assertEquals(2, communicator.pushedDiagnostics.entries.size)
         assertEquals(3, communicator.pushedDiagnostics.entries.first().value.size)
-        assertEquals(expectedDocument, targetSet.first())
+        assertEquals(expectedDocument, communicator.pushedDiagnostics.keys.first())
 
     }
 

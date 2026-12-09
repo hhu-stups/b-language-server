@@ -11,9 +11,9 @@ interface ProBInterface {
      * Checks the given document with the help of ProB
      * @param file the source to check
      * @param settings the settings for this document
-     * @return a list of all problems found
+     * @return all problems found, grouped by the URI of the document they belong to
      */
-    fun checkDocument(file : File, settings: Settings) : List<Diagnostic>
+    fun checkDocument(file : File, settings: Settings) : Map<String, List<Diagnostic>>
 
     /**
      * Asks ProB for possible completions of the given prefix (keywords, LaTeX/ASCII to unicode conversions and

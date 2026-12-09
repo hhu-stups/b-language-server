@@ -17,7 +17,7 @@ class InformationListener(private val fallbackPath : File, private val communica
         warningList.addAll(warnings!!.toList())
     }
 
-    fun getInformation() : List<Diagnostic>{
+    fun getInformation() : Map<String, List<Diagnostic>>{
         return convertErrorItems(warningList, fallbackPath, communicator)
     }
 }

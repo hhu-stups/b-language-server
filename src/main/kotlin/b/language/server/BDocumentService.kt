@@ -75,11 +75,9 @@ class BDocumentService(private val server: ServerInterface,
             communicator.sendDebugMessage("settings are $settings", MessageType.Info)
 
             try{
-                val diagnostics: List<Diagnostic> = proBInterface.checkDocument(file, settings)
-
-                val sortedDiagnostic = diagnostics.groupBy { it.source }
+                val sortedDiagnostic = proBInterface.checkDocument(file, settings)
                 sortedDiagnostic.forEach { entry -> communicator.publishDiagnostics(entry.key, entry.value)}
-                communicator.showMessage("Evaluation done: ${diagnostics.size} problem(s)", MessageType.Log)
+                communicator.showMessage("Evaluation done: ${sortedDiagnostic.values.sumOf { it.size }} problem(s)", MessageType.Log)
 
                 val filesWithProblems = sortedDiagnostic.keys.toList()
                 val invalidFiles = calculateToInvalidate(file, filesWithProblems)

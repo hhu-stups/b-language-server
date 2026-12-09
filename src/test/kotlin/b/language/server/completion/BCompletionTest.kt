@@ -54,7 +54,7 @@ class BCompletionTest {
     private class FakeProB : ProBInterface {
         val requestedPrefixes = mutableListOf<String>()
 
-        override fun checkDocument(file: File, settings: Settings): List<Diagnostic> = listOf()
+        override fun checkDocument(file: File, settings: Settings): Map<String, List<Diagnostic>> = mapOf()
 
         override fun completeIdentifier(prefix: String): List<CompleteIdentifierCommand.Completion> {
             requestedPrefixes.add(prefix)

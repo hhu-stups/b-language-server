@@ -34,9 +34,9 @@ class ProBKernel @Inject constructor(private val injector : Injector,
      * Checks the given machine file; prepares all necessary object
      * @param file the file to check
      * @param settings the settings under which the check takes place
-     * @return a list with the problems found
+     * @return the problems found, grouped by document URI
      */
-    fun check(file : File, settings : ProBSettings) : List<Diagnostic>{
+    fun check(file : File, settings : ProBSettings) : Map<String, List<Diagnostic>>{
         communicator.sendDebugMessage("unloading old machine", MessageType.Info)
         unloadMachine()
 
@@ -51,7 +51,7 @@ class ProBKernel @Inject constructor(private val injector : Injector,
 
         communicator.sendDebugMessage("returning from kernel problems are $problems", MessageType.Info)
 
-        return listOf(informationListener.getInformation(), problems).flatten()
+        return mergeDiagnostics(informationListener.getInformation(), problems)
     }
 
     /**
@@ -60,7 +60,7 @@ class ProBKernel @Inject constructor(private val injector : Injector,
      * @param file the path to the document
      * @param factory a factory
      */
-    private fun loadMachine(settings: ProBSettings, file : File, factory : ModelFactory<*>): List<Diagnostic> {
+    private fun loadMachine(settings: ProBSettings, file : File, factory : ModelFactory<*>): Map<String, List<Diagnostic>> {
         communicator.sendDebugMessage("creating new state space", MessageType.Info)
 
         val newStateSpace = animator.createStateSpace()

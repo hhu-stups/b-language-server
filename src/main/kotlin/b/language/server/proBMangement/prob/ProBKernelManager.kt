@@ -73,11 +73,11 @@ class ProBKernelManager(private val communicator : CommunicatorInterface) : ProB
      * Checks the given document with the help of ProB
      * @param file the source to check
      * @param settings the settings for this document
-     * @return a list of all problems found
+     * @return all problems found, grouped by document URI
      *
      * @throws CouldNotFindProBHomeException the given path ist not "DEFAULT" and wrong
      */
-    override fun checkDocument(file : File, settings: Settings): List<Diagnostic> {
+    override fun checkDocument(file : File, settings: Settings): Map<String, List<Diagnostic>> {
 
         communicator.sendDebugMessage("try to use ${settings.probHome} as prob version instead of " + System.getProperty("prob.home"), MessageType.Info)
         val result = checkProBVersionSetting(settings.probHome)
