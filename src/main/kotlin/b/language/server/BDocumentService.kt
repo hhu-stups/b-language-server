@@ -30,6 +30,8 @@ class BDocumentService(private val server: ServerInterface,
      */
     override fun didOpen(params: DidOpenTextDocumentParams?) {
         documents[params?.textDocument!!.uri] = params.textDocument!!.text
+        communicator.sendDebugMessage("document ${URI(params.textDocument.uri).path} was opened", MessageType.Info)
+        checkDocument(File(URI(params.textDocument.uri).path))
     }
 
     /**
@@ -111,6 +113,10 @@ class BDocumentService(private val server: ServerInterface,
      * The document change notification is sent from the client to the server to
      * signal changes to a text document.
      *
+     * The document is not checked here: ProB checks the file on disk, which only changes on save.
+     * Checking on every keystroke would only repeat the last check and block the ProB instance
+     * for other requests like code completion.
+     *
      * Registration Options: TextDocumentChangeRegistrationOptions
      */
     override fun didChange(params: DidChangeTextDocumentParams?) {
@@ -118,7 +124,6 @@ class BDocumentService(private val server: ServerInterface,
         communicator.sendDebugMessage("document ${URI(params!!.textDocument.uri).path} was changed", MessageType.Info)
         // the server uses full document sync, so the last change contains the whole text
         params.contentChanges.lastOrNull()?.let { change -> documents[params.textDocument.uri] = change.text }
-        checkDocument(File(URI(params.textDocument.uri).path))
     }
 
     /**

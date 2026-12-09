@@ -26,7 +26,11 @@ class Server : LanguageServer, ServerInterface {
 
     override fun initialize(params: InitializeParams?): CompletableFuture<InitializeResult> {
         val res = InitializeResult(ServerCapabilities())
-        res.capabilities.textDocumentSync = Either.forLeft(TextDocumentSyncKind.Full)
+        val textDocumentSync = TextDocumentSyncOptions()
+        textDocumentSync.openClose = true
+        textDocumentSync.change = TextDocumentSyncKind.Full
+        textDocumentSync.save = Either.forRight(SaveOptions(false)) // documents are checked on save
+        res.capabilities.textDocumentSync = Either.forRight(textDocumentSync)
         res.capabilities.workspace = WorkspaceServerCapabilities(WorkspaceFoldersOptions())
         res.capabilities.workspace.workspaceFolders.supported = true
         res.capabilities.completionProvider = CompletionOptions(false, listOf("\\"))
