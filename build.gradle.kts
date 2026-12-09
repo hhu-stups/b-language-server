@@ -1,10 +1,10 @@
 plugins {
     // Apply the Kotlin JVM plugin to add support for Kotlin.
-    kotlin("jvm") version "2.2.20"
+    kotlin("jvm") version "2.5.0"
     idea
     // Apply the application plugin to add support for building a CLI application.
     application
-    id("com.gradleup.shadow") version "9.2.2"
+    id("com.gradleup.shadow") version "9.6.1"
 }
 
 repositories {
@@ -20,16 +20,16 @@ dependencies {
     implementation(platform("org.jetbrains.kotlin:kotlin-bom"))
 
     // eclipse lsp implementation
-    implementation("org.eclipse.lsp4j", "org.eclipse.lsp4j", "0.24.0")
+    implementation("org.eclipse.lsp4j:org.eclipse.lsp4j:1.0.0")
 
     // https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-test-junit5
     testImplementation(kotlin("test-junit5"))
 
     // https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api
-    testImplementation("org.junit.jupiter", "junit-jupiter-engine", "5.14.0")
+    testImplementation("org.junit.jupiter:junit-jupiter-engine:6.1.3")
 
-    implementation(platform("de.hhu.stups:prob-java-bom:4.15.0"))
-    implementation("de.hhu.stups", "prob-java")
+    implementation(platform("de.hhu.stups:prob-java-bom:4.16.1"))
+    implementation("de.hhu.stups:prob-java")
 }
 
 java {
